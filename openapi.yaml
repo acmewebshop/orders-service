@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: Orders API
+  version: 1.0.0
+  description: Create and look up the orders of Acme Webshop.
+servers:
+  - url: https://api.acmewebshop.com/orders-service/v1
+tags:
+  - name: Orders
+paths:
+  /orders:
+    get:
+      summary: List orders
+      operationId: listOrders
+      tags: [Orders]
+      parameters:
+        - name: status
+          in: query
+          description: Only return orders with this status.
+          schema:
+            type: string
+            enum:
+              - open
+              - shipped
+              - delivered
+              - cancelled
+        - name: limit
+          in: query
+          description: Number of orders per page.
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+    post:
+      summary: Create an order
+      operationId: createOrder
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+      responses:
+        '201':
+          description: The order was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{orderId}:
+    get:
+      summary: Get an order
+      operationId: getOrder
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: There is no order with this id
+  /orders/{orderId}/status:
+    get:
+      summary: Get the order status
+      operationId: getOrderStatus
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The status of the order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: shipped
+  /orders/{orderId}/cancel:
+    post:
+      summary: Cancel an order
+      operationId: cancelOrder
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The cancelled order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+components:
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: The id of the order.
+      schema:
+        type: string
+        example: ord_1042
+  schemas:
+    Order:
+      type: object
+      required: [id, status, total]
+      properties:
+        id:
+          type: string
+          example: ord_1042
+        status:
+          type: string
+          example: shipped
+        total:
+          type: number
+          example: 59.9
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-14T09:30:00Z'
+    NewOrder:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: string
+                example: prd_318
+              quantity:
+                type: integer
+                example: 2
