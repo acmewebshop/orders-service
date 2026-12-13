@@ -23,7 +23,7 @@ paths:
               - open
               - shipped
               - delivered
-              - cancelled
+              - canceled
         - name: limit
           in: query
           description: Number of orders per page.
