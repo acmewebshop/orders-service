@@ -81,7 +81,7 @@ paths:
         - $ref: '#/components/parameters/OrderId'
       responses:
         '200':
-          description: The cancelled order
+          description: The canceled order
           content:
             application/json:
               schema:
