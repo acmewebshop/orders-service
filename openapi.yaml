@@ -72,6 +72,24 @@ paths:
                 $ref: '#/components/schemas/Order'
         '404':
           description: There is no order with this id
+  /orders/{orderId}/status:
+    get:
+      summary: Get the order status
+      operationId: getOrderStatus
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The status of the order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: shipped
   /orders/{orderId}/cancel:
     post:
       summary: Cancel an order
@@ -81,7 +99,7 @@ paths:
         - $ref: '#/components/parameters/OrderId'
       responses:
         '200':
-          description: The canceled order
+          description: The cancelled order
           content:
             application/json:
               schema:
