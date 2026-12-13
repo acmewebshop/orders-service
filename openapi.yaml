@@ -108,8 +108,15 @@ components:
           type: string
           example: shipped
         total:
-          type: number
-          example: 59.9
+          type: object
+          required: [amount, currency]
+          properties:
+            amount:
+              type: number
+              example: 59.9
+            currency:
+              type: string
+              example: EUR
         createdAt:
           type: string
           format: date-time
