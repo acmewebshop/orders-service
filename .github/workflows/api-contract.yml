@@ -1,0 +1,37 @@
+name: API contract
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Check the API contract
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare the spec with Routebase
+        id: compare
+        uses: routebase-dev/routebase-action@v3
+        with:
+          command: spec-push
+          api-key: ${{ secrets.ROUTEBASE_API_KEY }}
+          project: 834ebad5-993a-4568-8fd6-66eb66d1a6ad
+          spec: Orders API
+          file: openapi.yaml
+          dry-run: ${{ github.event_name == 'pull_request' }}
+
+      - name: Ask for a decision
+        if: failure() && github.event_name == 'pull_request' && steps.compare.outputs.exit-code == '6'
+        uses: routebase-dev/routebase-action@v3
+        with:
+          command: spec-push
+          api-key: ${{ secrets.ROUTEBASE_API_KEY }}
+          project: 834ebad5-993a-4568-8fd6-66eb66d1a6ad
+          spec: Orders API
+          file: openapi.yaml
